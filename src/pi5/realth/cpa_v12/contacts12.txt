@@ -1,0 +1,8 @@
+2026-11-28T19:12:25Z 2026-11-28T19:12:32Z launch-check camp12 direct
+2026-11-28T19:19:34Z 2026-11-28T19:29:57Z interim camp12 fetched-after-waiting-on-board
+2026-11-28T19:33:13Z 2026-11-28T19:33:15Z interim smoke12 fetched
+2026-11-28T19:48:20Z 2026-11-28T19:48:21Z interim camp12 fetched
+2026-11-30T08:05:17Z 2026-11-30T08:05:18Z interim camp12 not-cooling
+2026-11-30T08:18:34Z 2026-11-30T08:18:36Z interim camp12 fetched
+2026-11-30T08:18:37Z 2026-11-30T08:18:38Z keys camp12 fetched
+2026-12-01T14:25:12Z 2026-12-01T14:28:36Z full camp12 fetched

@@ -1,0 +1,15 @@
+{
+ "worker_args": "--vehicle gcm --mmax 32768",
+ "duration": 3.0,
+ "preroll": 0.25,
+ "conditions": [
+  {
+   "name": "A2S",
+   "m": 32768,
+   "ring": "S",
+   "input": "cpa",
+   "mode": "alt",
+   "half_ms": 200
+  }
+ ]
+}

@@ -39,6 +39,9 @@ three platforms and can arrange reviewer access to a Pi 5 rig.
   access patterns arise in real applications, but the evaluation uses a kernel
   module that loads an attacker block next to a secret block. The artifact does
   not demonstrate an end-to-end attack on a production service.
+  Follow-up work removes the kernel module, the flush and the uncacheable
+  memory and targets an unmodified OpenSSL from an unprivileged process; see
+  [`realTH/`](realTH/README.md) for what that establishes and what stays open.
 
 ## Reporting a discrepancy
 

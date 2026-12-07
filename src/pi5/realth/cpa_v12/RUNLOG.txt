@@ -1,0 +1,88 @@
+HOMARD V12 run log (operations, contacts with the board, deviations) — times UTC
+
+2026-11-28 18:31  board B reached (board B), idle, 42.8 C, OpenSSL 3.5.6, V11 harness present.
+2026-11-28 18:43  smoke12 (5 short segments, throw-away keys) run and fetched: formats, key sealing, on-board
+                  reduction == local reduction, fetch protocol.  Not analysed.
+2026-11-28 19:03  look procedure (interim12.sh) exercised end to end on smoke12 (COMMIT.txt line "smoke12 looktest").
+2026-11-28 19:12:03  freeze: PLAN_V12.sha256 (plan, job, harness, analysis, validation).  Board files match.
+2026-11-28 19:12:17  campaign launched: ~/homard-v12/results/camp12-20261128T191217Z (pid 2313768).
+2026-11-28 19:12:28  contact 1 (permitted, plan §5.1): launch check during the first known-key segment T01/k:
+                  progress.txt, acq.log, harness.sha256 identical to the frozen hashes, target_label.sealed mode 600.
+2026-11-28 19:19:34-19:29:57  contact 2 (permitted, §5.2, frozen fetch12.sh): first-window blind fetch.  The session WAITED
+                  ON THE BOARD (3 s poll loop) during the last three quarters of T01/a01.
+2026-11-28 19:31  blind finding: sd_d of T01/a01 0.43 / 0.42 mA; by quarter 0.22 0.48 0.50 0.48 | 0.18 0.58 0.45 0.42.
+                  The jump coincides with the start of the waiting session.  -> protocol flaw, not the board.
+2026-11-28 19:33:13-19:33:15  contact 3 (DEVIATION, unplanned): test of the rewritten one-shot fetch12.sh on the ended
+                  smoke12 run; it is still a login on the board and fell 27 s after T01/a02 started.  5 runs excluded (E5).
+2026-11-28 19:48:20-19:48:21  contact 4 (blind look, one-shot, in the cooling window after T01/a02): no run affected.
+                  T01/a02 without contact: sd_d 0.20 (S) / 0.29 (P), all quarters -> diagnosis confirmed.
+2026-11-28 19:49:18  Amendment 1 hashed (PLAN_V12_amend1.sha256): one-shot contacts, exclusion E5, T01/a01 drops out.
+                  No key file fetched, no association computed.  Cycle time 1,024 s per target segment.
+2026-11-28 19:50  local waiter started on the analysis host (wait_stage1.sh 2026-11-29T17:12:00Z under caffeinate -s):
+                  at that time it runs interim12.sh camp12 interim (one-shot contacts; retries every 20 min while
+                  STAGE1_DONE is absent).  Predicted STAGE1_DONE 16:46 UTC 2026-11-29.
+2026-11-30 08:04  DEVIATION (timing only): the local waiter never ran the interim look.  The analysis host was on
+                  battery with the lid closed for most of 2026-11-29 (pmset log: Clamshell sleep from 10:29 UTC);
+                  caffeinate -s holds only on AC power and `sleep 76929` counts awake time only.  No contact with the
+                  board between 2026-11-28 19:48:21 and 2026-11-30 08:05 UTC.  Waiter stopped (08:05).
+2026-11-30 08:06  interim look started by hand: ./interim12.sh camp12 interim (frozen analysis, Amendment 1 protocol).
+                  About 15 h later than "once STAGE1_DONE exists"; the confirmatory tests use stage-1 data only, the
+                  stage-2 segments finished meanwhile enter the descriptive S/stage2 and S/all scopes (plan §7).
+2026-11-30 08:05:17-08:05:18  contact 5 (interim look, one-shot, NOT cooling: T09/a05 had started at 08:03:54): left at once.
+                  4 runs of T09/a05 excluded (E5).
+2026-11-30 08:18:34-08:18:36  contact 6 (interim look, table fetch in the cooling window after T09/a05).  Tables: 134 of 241
+                  segments, target 125 (stage 1 complete 2026-11-29 17:19:03 UTC, STAGE1_DONE present; stage 2: 50).
+                  Blind estimate EST.json sha256 bc54d09e7b71ecffe48de81c35697aecc5b2377a17f406f46066b4445080ea7f
+                  appended to COMMIT.txt at 08:18:37, BEFORE the key fetch.
+2026-11-30 08:18:37-08:18:38  contact 7 (interim look, key file fetch, same cooling window).  From now on the analyst holds
+                  the target key while stage 2 is still being acquired (plan §5).
+2026-11-30 08:18:47  INTERIM LOOK (results/camp12/interim-20261130T080517Z/RESULTS.json, K = 10,000):
+                  stage 1, 74 segments, 5,028 observations per key, sd_d 0.239 (S) / 0.232 (P) mA.
+                  C1 pooled bit accuracy 340/480 = 0.708, Holm p 0.0002 -> ESTABLISHED.
+                  C2 pooled mean log2 byte rank 3.91 (null 6.6), Holm p 0.0002 -> ESTABLISHED.
+                  S: 169/240 = 0.704, rank-1 bytes 3/30, top-4 6, median rank 16.5.  P: 171/240 = 0.7125, rank-1 2/30,
+                  top-4 10, median rank 9.5.  Wrong keys 0.500 +- 0.032 (true key first of 10,000 by both statistics),
+                  cross-key 0.471 / 0.504.
+                  P1 FAILS ON THE LOW SIDE for both keys: predicted 0.779 PI95 [0.725, 0.833] (S), 0.786 [0.733, 0.8375]
+                  (P); rank-1 counts inside their intervals.  Known-key slope 2.61 uA/bit [2.47, 2.77]; fitted slope 2.29
+                  (S) / 2.54 (P).  Heterogeneity across bits p 6e-7 (S) / 1e-8 (P): AAD half 2.95-3.15 uA/bit, CT half
+                  1.55-1.86; between-bit sd about equal to the mean.  The equal-leak-per-bit model is the part that fails.
+                  Descriptive, S/all (11,617 obs, 124 segments): 190/240 = 0.792 (predicted 0.875 [0.829, 0.917]),
+                  rank-1 8/30, top-4 12, top-16 22, median rank 6.5.
+                  Stop rules: futility False (p 0.0001), quality False (0 of 125 segments not ok, no throttle flag,
+                  pause fraction 0, stage-1 sd_d 0.235) -> stage 2 continues to the end of the job.
+2026-11-30 08:22  blind observation (level only, key-independent): in T06/a07..a12 (2026-11-29 19:26-21:05 UTC) the rail
+                  level stepped up by about 37 mA during the last 7-9 minutes of each segment (SoC 71-73 C); frozen rule
+                  E4 excludes those 205 runs (206 in stage 2 so far, 3 in stage 1).  Cause unknown, not caused by a
+                  contact of ours (none between 2026-11-28 19:48 and 2026-11-30 08:05).  To check after the job ends:
+                  logins and timers on the board in that window; temperature-dependent DRAM refresh as a hypothesis.
+                  Measured cycle in stage 2: 1,074 s per target segment -> predicted job end about 14:15 UTC 2026-12-01.
+2026-12-01 07:55  no contact with the board since 2026-11-30 08:18:38.  By the clock (1,074 s per segment) stage 2 is at
+                  about 129 of 150 segments; predicted job end about 14:15 UTC.  Local waiter started on the analysis
+                  host (wait_final.sh 2026-12-01T14:50:00Z, wall-clock polling so that host sleep only delays it):
+                  one-shot `fetch12.sh full`, retried every 20 min while the job has not ended.
+2026-12-01 14:25:12-14:28:36  contact 8 (final fetch, one shot): `fetch12.sh full camp12 results/camp12/fetch` -> job had ENDED
+                  (DONE present, no ABORTED); results/camp12/fetch/full-20261201T142512Z.tgz, 954,281,835 bytes.  Unpacked next to
+                  it; all 1,519 files match the on-board FULL.sha256.  The earlier local waiter (wait_final.sh) was no longer
+                  running, so this fetch was done by hand, 25 min before its planned 14:50.  NOT DONE YET: local reduce12 re-run
+                  against the on-board tables, `interim12.sh camp12 final`, CPA_V12_RESULTS.md.
+2026-12-01 14:28:51  first non-V12 login on the board after the job ended; from 14:29 the board is used by another study
+                  (experiments/dramscope, run dir ~/homard-relay/dramscope-20261201).  The V12 run directory is untouched.
+2026-12-07 09:38-09:45  FINAL LOOK, local only, NO contact with the board (it may be in use by another study).  Not through
+                  interim12.sh (which fetches): `rank12.py estimate` on results/camp12/fetch/full-20261201T142512Z ->
+                  results/camp12/final-20261207T093832Z/EST.json, sha256 aa33fca2...5d629 appended to COMMIT.txt (the
+                  analyst has held the key since the interim look, so the commit is a record, not a blinding step), then
+                  `rank12.py score --keys <same dir>` (225 key files, one key pair).  Frozen-hash check of
+                  PLAN_V12_amend1.sha256: all analysis/harness files OK (contacts12.txt differs as an append log).
+                  Local reduce12 of all 241 raw segments (30,984 rows) == on-board obs tables, 0 differences.
+                  All 241 segments ok, 225 target, 0 dropped, pause fraction 0, no throttle flag.
+                  Stage 1 unchanged: C1 340/480 = 0.708, C2 3.91, Holm p 0.0002 both, ESTABLISHED.
+                  S/stage2 (20,152 obs, fresh inputs): 184/240 = 0.767, rank-1 8/30, shift p 0.0001.
+                  S/all (25,180 obs, 224 segments): 189/240 = 0.7875, rank-1 7/30, top-4 13, top-16 22, median rank
+                  5.5, mean log2 rank 2.63 (null 6.61), rho 0.149, slope 2.33 uA/bit, sd_d 0.242 mA.  True key first of
+                  10,000 wrong keys by both statistics; cross-key 0.4625.
+                  P1 FAILS LOW: predicted 0.955 PI95 [0.925, 0.979], 15-26 rank-1 bytes.  Accuracy is flat from about
+                  12,500 obs (0.80 / 0.80 / 0.79 / 0.82 / 0.80 / 0.78 at 12.5k..25k).  Heterogeneity Q 799 on 239 dof
+                  (p 2e-61): per-bit slope mean 2.31, sd 2.82 uA/bit (se 1.54); 21 % of the bits have a negative slope
+                  estimate; AAD half 2.93, CT half 1.69 uA/bit.  Known-key slope 2.60 [2.48, 2.70] (380 rounds).
+                  CPA_V12_RESULTS.md not written yet.

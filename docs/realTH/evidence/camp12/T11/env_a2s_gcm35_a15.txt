@@ -1,0 +1,10 @@
+utc 2026-11-30T19:43:20Z
+throttled throttled=0x0
+temp temp=50.5'C
+clock_arm frequency(0)=2400023808
+governor ondemand
+kernel Linux raspberrypi 6.18.39-x1 #1 SMP PREEMPT Wed Aug 12 19:24:39 BST 2026 aarch64 GNU/Linux
+openssl OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)
+               total        used        free      shared  buff/cache   available
+Mem:           16218         808        6085          34        9484       15409
+Swap:           2047           0        2047

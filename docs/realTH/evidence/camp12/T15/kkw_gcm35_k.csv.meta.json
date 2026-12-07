@@ -1,0 +1,98 @@
+{
+ "args": {
+  "binary": "/home/pi/homard-v10/cpaveh10_sys",
+  "gseed": 281020396137911204,
+  "max_temp": 79.0,
+  "out": "results/camp12-20261128T191217Z/T15/kkw_gcm35_k.csv",
+  "pause_temp": 75.0,
+  "plan": "plans/kkw_gcm35.json",
+  "resume_temp": 71.0,
+  "rounds": 24,
+  "seed": 1137733022856177705,
+  "seg": "k",
+  "session": "T15"
+ },
+ "blocks": 24,
+ "ended_utc": "2026-12-01T09:19:34Z",
+ "euid": 1000,
+ "info": {
+  "aoff": -1,
+  "ctx_lines_S": 19.0,
+  "dc_ok": 1,
+  "euid": 1000,
+  "events": [
+   "ll_cache_miss_rd",
+   "l3d_cache_allocate",
+   "l2d_cache_refill",
+   "l2d_cache_wb",
+   "bus_access",
+   "l1d_cache_refill"
+  ],
+  "glen": 30,
+  "hbuf": 67108864,
+  "hcpu": 3,
+  "helpers": 1,
+  "klen": 16,
+  "layout": "3.5",
+  "layout_P": 1,
+  "layout_S": 1,
+  "library": "OpenSSL 3.5.6 7 Apr 2026",
+  "located_P": 32768,
+  "located_S": 32768,
+  "mmax": 32768,
+  "offa": 0,
+  "ok": true,
+  "pmu_helper": 1,
+  "pmu_victim": 1,
+  "regular_P": 32767,
+  "regular_S": 32766,
+  "rings": 2,
+  "schema": "homard-v10-worker-1",
+  "sign_P": -1,
+  "sign_S": -1,
+  "straddle_P": 16384,
+  "straddle_S": 16384,
+  "stride": 1024,
+  "stride_med_P": 1184,
+  "stride_med_S": 1184,
+  "uid": 1000,
+  "vcpus": [
+   2,
+   3,
+   1
+  ],
+  "vehicle": "gcm",
+  "zva_ok": 1
+ },
+ "plan": {
+  "conditions": [
+   {
+    "half_ms": 200,
+    "input": "kk",
+    "m": 32768,
+    "mode": "alt",
+    "name": "K1S",
+    "ring": "S"
+   }
+  ],
+  "duration": 3.0,
+  "preroll": 0.25,
+  "worker_args": "--vehicle gcm --mmax 32768"
+ },
+ "schema": "homard-v11-acq-1",
+ "started_utc": "2026-12-01T09:17:04Z",
+ "status": "complete",
+ "total_pause_s": 0.0,
+ "uid": 1000,
+ "wall_total_s": 150.230747631751,
+ "worker_cmd": [
+  "/home/pi/homard-v10/cpaveh10_sys",
+  "worker",
+  "--vehicle",
+  "gcm",
+  "--mmax",
+  "32768",
+  "--seed",
+  "0xfca0a280492e829"
+ ]
+}

@@ -1,0 +1,8 @@
+run tables  openssl: openssl OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)  stage1_marked=True done=False
+segments: {'ok': 134, 'not_run': 107}
+known-key slope 2.61 uA/bit CI95 [2.47, 2.77] (212 rounds)
+S/stage1: N 5028 (74 segments) sd_d 0.2391 floor 0.248 mean_d +0.0057+-0.0034 acf1 -0.015 level 217.3 mA temp 67.6 C | predicted accuracy 0.779 PI95 [0.725, 0.8333333333333334], rank-1 bytes PI95 [1.0, 8.0]
+P/stage1: N 5028 (74 segments) sd_d 0.2318 floor 0.246 mean_d -0.0040+-0.0033 acf1 +0.005 level 216.9 mA temp 67.6 C | predicted accuracy 0.786 PI95 [0.7333333333333333, 0.8375], rank-1 bytes PI95 [1.0, 8.0]
+S/stage2: N 6589 (50 segments) sd_d 0.2509 floor 0.252 mean_d +0.0025+-0.0031 acf1 -0.025 level 217.6 mA temp 67.7 C | predicted accuracy 0.800 PI95 [0.75, 0.85], rank-1 bytes PI95 [1.0, 10.0]
+S/all: N 11617 (124 segments) sd_d 0.2439 floor 0.250 mean_d +0.0039+-0.0023 acf1 -0.021 level 217.5 mA temp 67.7 C | predicted accuracy 0.875 PI95 [0.8291666666666667, 0.9166666666666666], rank-1 bytes PI95 [5.0, 16.0]
+EST sha256 bc54d09e7b71ecffe48de81c35697aecc5b2377a17f406f46066b4445080ea7f
