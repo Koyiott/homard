@@ -240,6 +240,10 @@ The analysis never enumerated keys and outputs no key candidate.
 So the statement is: *given a victim whose working set does not fit in the cache*, the
 attack needs nothing privileged and nothing unusual from the library.
 
+A possible way around the working-set requirement, untested: read the CPU core rail as
+well, where cache-resident data may leak in the Collide+Power manner. See
+[`../PERSPECTIVE_COLLIDE_POWER.md`](../PERSPECTIVE_COLLIDE_POWER.md).
+
 ## 8. Available gadgets
 
 All found by reading the library sources and checked at run time. KK = known-key

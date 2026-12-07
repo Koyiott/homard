@@ -65,6 +65,17 @@ leave the cache naturally; we know of no deployed service that does exactly this
 full data and the numbers an **EM or shunt probe on VDD2** would need to beat, are in
 **[`docs/realTH/`](docs/realTH/README.md)**.
 
+## 🔭 Perspective: HOMARD + Collide+Power = any memory block, wherever it lives?
+
+HOMARD needs the secret to **leave** the cache. [Collide+Power](https://www.usenix.org/conference/usenixsecurity23/presentation/kogler)
+(USENIX Security 2023) leaks data that **stays** in the cache, through the same Hamming-distance
+model, but drowns in whole-package power. On the Pi 5, the same unprivileged PMIC interface
+exposes the DRAM rails *and* the CPU core rail (`VDD_CORE_A`). Reading both would watch a victim
+access on each side of the cache boundary: cache-resident data on the core rail, evicted data on
+`DDR_VDD2`. This is **untested**; our only hint is a 20-pair side measurement in which
+`1V1_SYS_A` moved with the data (+0.227 ± 0.079 mA). The idea, the experiments that would settle
+it and what may stop it are in [`docs/PERSPECTIVE_COLLIDE_POWER.md`](docs/PERSPECTIVE_COLLIDE_POWER.md).
+
 ## About this repository
 
 HOMARD shows that the millisecond-resolution power sensors modern Arm SoCs already
@@ -95,6 +106,7 @@ make figures    # regenerate every figure and table      (~30 s)
 | | |
 |---|---|
 | **Realistic threat model (no flush, no NC memory, unmodified OpenSSL)** | [`docs/realTH/`](docs/realTH/README.md) — results, gadget code links, evidence, probe guidance |
+| **Perspective: combining with Collide+Power** | [`docs/PERSPECTIVE_COLLIDE_POWER.md`](docs/PERSPECTIVE_COLLIDE_POWER.md) — open research direction |
 | **Full artifact guide** | [`docs/ARTIFACT.md`](docs/ARTIFACT.md) — what each step reproduces, claim-to-figure map |
 | **Setup & troubleshooting** | [`INSTALL.md`](INSTALL.md), [`REQUIREMENTS.md`](REQUIREMENTS.md) |
 | **Reproduction notes & deviations** | [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md) |
