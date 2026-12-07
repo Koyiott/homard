@@ -141,7 +141,7 @@ This is the reference gadget. It replicates on two boards and two kernels.
 1. `gcm30` (OpenSSL 3.0.22) under A2, CPA. This is the second-strongest gadget, and the V11 secondary was never
    run.
 2. CMAC (k2) and GnuTLS AES-256-GCM under A2: known-key first (multi-seed), then CPA.
-3. A replication of A2 on board A, as soon as toto is back.
+3. A replication of A2 on board A, as soon as it is back.
 4. A victim-realism study: a pair-rate survey of real consumers of OpenSSL GCM (per-record TLS, QUIC, disk
    encryption). Source plus PMU, before any rail run.
 5. Optional: a rail screen of a fixed-V kernel pointer walk (epoll-wake), to test the first non-crypto secret.
