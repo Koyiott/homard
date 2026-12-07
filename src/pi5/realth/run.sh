@@ -1,25 +1,23 @@
 #!/bin/bash
-# HOMARD V12 campaign job (uid 1000, strictly sequential, one step at a time): ./run_job12.sh <tag> <jobfile>
+# HOMARD campaign job (uid 1000, strictly sequential): ./run.sh <tag> <jobfile>   (build: gcc -O2 -pthread -o victim victim.c -lcrypto)
 #   acq sys <plan> <rounds> <session> <seg> <keylabel|@TARGET> <pause C> <resume C>
 #   mark <NAME>        touch $RUN/<NAME>
 #   idle <seconds>
-# Same measurement step as run_job11b.sh (cool to < 50 C, then acq11.py unchanged, driver on CPU 0), plus:
+# Each segment: cool to < 50 C, acquire.py on CPU 0, then reduce.py.
 #   - @TARGET -> "V12-target-<nonce>": 16 bytes of /dev/urandom drawn once per run and kept in
 #     $RUN/target_label.sealed (mode 0600); the label is never written to progress or logs.
 #     worker seed = sha256("HOMARD-V12-KEY|<label>"), driver seed = sha256("HOMARD-V12-IN|tag|session|seg|plan")
-#   - reduce12.py after every segment (-> <csv>.obs.csv, no key material)
+#   - reduce.py after every segment (-> <csv>.obs.csv, no key material)
 #   - segments.tsv (one line per segment: times, exit code, throttle flags, end temperature)
-#   - COOLING / FETCHING files: data are read from the board only between segments (fetch12.sh)
+#   - COOLING / FETCHING files: data are read from the board only between segments 
 #   - a STOP file ends the job at the next segment boundary; 5 consecutive failed segments end the job
 set -u
-D=$HOME/homard-v12
-B=$HOME/homard-v10            # unchanged V10 worker binary
-cd "$D" || exit 1
+cd "$(dirname "$0")" || exit 1
 TAG=$1; JOB=$2
 RUN=results/$TAG-$(date -u +%Y%m%dT%H%M%SZ)
 mkdir -p "$RUN"
 echo "$RUN" > "results/LAST_$TAG"
-sha256sum "$B/cpaveh10_sys" "$B/cpaveh10.c" acq11.py v10lib.py vcio10.py reduce12.py run_job12.sh "$JOB" plans/*.json > "$RUN/harness.sha256"
+sha256sum victim victim.c acquire.py worker.py pmic.py reduce.py run.sh "$JOB" plans/*.json > "$RUN/harness.sha256"
 cp "$JOB" "$RUN/job.txt"
 ( umask 077; printf 'V12-target-%s\n' "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')" > "$RUN/target_label.sealed" )
 hseed() { echo "0x$(printf '%s' "$1" | sha256sum | cut -c1-15)"; }
@@ -56,13 +54,13 @@ while read -r kind bin plan rounds sess seg wl tp tr; do
   echo "$t_start $kind $bin $plan $rounds $sess $seg $wl pause $PT resume $RT" >> "$P"
   S="$RUN/$sess"; mkdir -p "$S"; cp "plans/$plan.json" "$S/" 2>/dev/null
   envsnap "$S/env_${plan}_${seg}.txt"
-  taskset -c 0 python3 -B acq11.py --binary "$B/cpaveh10_$bin" --plan "plans/$plan.json" --session "$sess" --seg "$seg" \
+  taskset -c 0 python3 -B acquire.py --binary ./victim --plan "plans/$plan.json" --session "$sess" --seg "$seg" \
      --rounds "$rounds" --seed "$(hseed "HOMARD-V12-KEY|$label")" --gseed "$(hseed "HOMARD-V12-IN|$TAG|$sess|$seg|$plan")" \
      --pause-temp "$PT" --resume-temp "$RT" --out "$S/${plan}_${seg}.csv" >> "$S/acq.log" 2>&1 < /dev/null
   rc=$?
   thr=$(vcgencmd get_throttled | cut -d= -f2); te=$(temp)
   if [ $rc -ne 0 ]; then echo "$(date -u +%FT%TZ) FAILED acq $plan $sess $seg rc=$rc" >> "$P"; fails=$((fails + 1)); else fails=0; fi
-  taskset -c 0 python3 -B reduce12.py "$S/${plan}_${seg}.csv" >> "$S/reduce.log" 2>&1 < /dev/null \
+  taskset -c 0 python3 -B reduce.py "$S/${plan}_${seg}.csv" >> "$S/reduce.log" 2>&1 < /dev/null \
      || echo "$(date -u +%FT%TZ) FAILED reduce $plan $sess $seg" >> "$P"
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$idx" "$kind" "$plan" "$rounds" "$sess" "$seg" "$wl" "$PT" "$RT" \
      "$t_start" "$(date -u +%FT%TZ)" "$rc" "$thr" "$te" >> "$SEGS"

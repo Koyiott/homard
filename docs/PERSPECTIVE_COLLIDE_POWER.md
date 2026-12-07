@@ -47,7 +47,7 @@ the hierarchy is split across separate rails.
 
 ## The one hint we already have
 
-During the V10 optimisation we interleaved reads of other PMIC channels with `DDR_VDD2_A`
+During an earlier SNR study we interleaved reads of other PMIC channels with `DDR_VDD2_A`
 while the OpenSSL GCM victim alternated between two known inputs of opposite Hamming
 distance to the key (20 pairs, exploratory, meant as a noise-reference test):
 
@@ -84,7 +84,7 @@ looked at as *signal*, only as noise references. That is the gap.
 - **The core rail is noisy.** It carries all CPU activity; the DRAM rail is far quieter.
   Collide+Power needed hours per bit on x86 for this reason.
 - **Private L2.** On the Pi 5, a helper on another core could not evict or disturb the
-  victim's L2 lines (our V9 study). An attacker-driven collision may only be available in
+  victim's L2 lines (our cross-core study). An attacker-driven collision may only be available in
   the shared L3, or on the same core.
 - **It may simply not leak.** Whether the A76 hierarchy has a measurable HD term on
   `VDD_CORE_A` is an open question.

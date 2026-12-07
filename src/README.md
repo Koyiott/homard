@@ -45,6 +45,6 @@ versus a Normal non-cacheable mapping where every load reaches DRAM on its own.
 Build with `make` in each directory. The Jetson needs 90 s of rail warm-up
 before acquiring; see `docs/HARDWARE_SETUP.md`.
 
-## realTH follow-up code
+## realth
 
-`pi5/realth/` holds the unprivileged harness of [`docs/realTH/`](../docs/realTH/README.md): the OpenSSL GCM worker (`snr_opt_v10/cpaveh10.c`), the driver, job and frozen analysis of campaign V12 (`cpa_v12/`), and the key-schedule partner map it imports (`crypto_cpa_v8/analyze8.py`). No kernel module is involved.
+`pi5/realth/`: the unprivileged attack on unmodified OpenSSL ([`docs/realTH/`](../docs/realTH/README.md)). No kernel module.

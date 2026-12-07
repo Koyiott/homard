@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""HOMARD V9 rail sampler: the same firmware request `vcgencmd pmic_read_adc DDR_VDD2_A` sends,
+"""HOMARD rail sampler: the same firmware request `vcgencmd pmic_read_adc DDR_VDD2_A` sends,
 issued directly on /dev/vcio (group video, uid 1000) without spawning a process per sample.
 
 Only one mailbox property tag is ever used: GET_GENCMD_RESULT (0x00030080) carrying a read-only
 gencmd string (`pmic_read_adc <channel>` or `measure_temp`).  No other tag exists in this file.
 
-    from vcio9 import Rail
+    from pmic import Rail
     r = Rail(); mA = r.vdd2(); t = r.temp()
-Self-test / characterisation:  python3 vcio9.py --n 2000
+Self-test / characterisation:  python3 pmic.py --n 2000
 """
 from __future__ import annotations
 

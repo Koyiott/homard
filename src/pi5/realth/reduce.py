@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HOMARD V12 per-segment reduction: acq11 CSV + .raw  ->  <csv>.obs.csv  (one row per alternating run).
+"""HOMARD per-segment reduction: acquire.py CSV + .raw  ->  <csv>.obs.csv  (one row per alternating run).
 
 Numpy only (runs on the board between segments and on the analysis host).  It reproduces, for mode "alt" rows,
 exactly the observation defined by the frozen V11 loader (v11core.load_v11): 25 ms skip, switch guard
@@ -7,7 +7,7 @@ max(8 ms, one ring revolution + 6 ms), d = mean(samples of member G / hi) - mean
 No key material is read or written: cpa rows carry the public input G only; kk rows (known-key positive
 control, separate published keys) carry the design's Hamming-distance difference `dhd` as the driver logged it.
 
-    reduce12.py SEGMENT.csv [SEGMENT2.csv ...]
+    reduce.py SEGMENT.csv [SEGMENT2.csv ...]
 """
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def reduce_file(path: str) -> list[dict]:
     out = []
     for r in rows:
         if r.get("mode") != "alt":
-            raise SystemExit(f"{path}: reduce12 handles alternating runs only")
+            raise SystemExit(f"{path}: reduce.py handles alternating runs only")
         if int(r["raw_off"]) + int(r["raw_n"]) > len(raw):
             break                                        # truncated tail of an interrupted segment
         out.append(reduce_row(raw, r))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HOMARD V10 shared driver pieces: worker handle, timestamped rail sampling, helper presets, Williams orders."""
+"""HOMARD driver pieces: worker handle, timestamped rail sampling, helper presets, Williams orders."""
 from __future__ import annotations
 
 import json
@@ -9,7 +9,7 @@ import subprocess
 import time
 from typing import Any
 
-from vcio10 import Rail
+from pmic import Rail
 
 PMU_KEYS = ("cycles", "ll_cache_miss_rd", "l3d_cache_allocate", "l2d_cache_refill", "l2d_cache_wb",
             "bus_access", "l1d_cache_refill")

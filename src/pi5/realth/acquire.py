@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""HOMARD V11 rail acquisition driver: A0 (V8 design) vs A1 (V10 optimised) under KEY-INDEPENDENT inputs.
+"""HOMARD rail acquisition driver: one plan, one victim process, key-independent public inputs.
 
-uid 1000, the unmodified V10 worker binary (cpaveh10_sys / cpaveh10_30, sha256 recorded by the job script),
+uid 1000, the victim binary built from victim.c (sha256 recorded by the job script),
 published synthetic keys derived from the worker seed.  One invocation = one plan, one worker process (one key
 pair K_S / K_P), one session segment.
 
@@ -39,7 +39,7 @@ from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from v10lib import PMU_KEYS, Worker, balanced, mean_sd, read_temp, sample_raw, williams  # noqa: E402
+from worker import PMU_KEYS, Worker, balanced, mean_sd, read_temp, sample_raw, williams  # noqa: E402
 
 KEYF = ("K_S", "K_P", "V_S", "V_P")
 FIELDS = ["session", "seg", "round", "slot", "cond", "input", "member", "mode", "m", "ring", "g_hex",

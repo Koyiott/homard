@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EXPLORATORY (not preregistered): is the per-bit leak pattern of the V12 campaign a property of the key or of
+"""EXPLORATORY (not preregistered): is the per-bit leak pattern of the campaign a property of the key or of
 the bit position?  Reads evidence/final/EST.json and one key file.  Per-bit slope = c_b * (1 - 2 V_b) / N."""
 import glob, json, os
 import numpy as np

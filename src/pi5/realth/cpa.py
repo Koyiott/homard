@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""HOMARD V12 — CPA ranking statistics on the fixed-key A2 campaign (CPA_V12_PLAN.md §6).
+"""HOMARD — CPA ranking statistics on the fixed-key campaign (docs/realTH/PLAN.md §6).
 
 Two steps, so that everything the measurements say is fixed before any key material is read:
 
-    rank12.py estimate RUN --out EST.json
+    cpa.py estimate RUN --out EST.json
         Blind.  Reads only the reduced tables (*.obs.csv), segments.tsv, job.txt and the env snapshots.
         Writes, per ring and scope, the per-bit statistics c_b, the implied bit vector, the per-byte CPA
         maximiser, noise and quality figures, the known-key slope of the campaign's kk segments and the
         accuracy that slope and noise predict.  The sha256 of EST.json is the commitment.
 
-    rank12.py score RUN --est EST.json --keys KEYDIR --out RESULTS.json [--K 10000]
-        Opens the sealed key file(s), checks V with the independent V8 partner map, recomputes the estimate and
+    cpa.py score RUN --est EST.json --keys KEYDIR --out RESULTS.json [--K 10000]
+        Opens the sealed key file(s), checks V with the independent key-schedule map (keysched.py), recomputes the estimate and
         refuses to continue if it differs from EST.json, then computes the preregistered ranking statistics,
         nulls, controls and the prediction check.  Prints statistics only (never key bytes or estimates).
 
@@ -81,8 +81,8 @@ def openssl_line(run: str, s: dict) -> str:
 
 
 def read_contacts() -> list[list[str]]:
-    """Amendment 1: contacts12.txt, one line per contact with the board: start_utc end_utc label..."""
-    p = os.path.join(HERE, "contacts12.txt")
+    """Amendment 1: contacts.txt, one line per contact with the board: start_utc end_utc label..."""
+    p = os.path.join(HERE, "contacts.txt")
     if not os.path.exists(p):
         return []
     return [f for f in (line.split() for line in open(p)) if len(f) >= 2 and not f[0].startswith("#")]
@@ -459,8 +459,7 @@ def subsample_curve(e: dict, V: bytes, n_tot: int, rng: np.random.Generator, rep
 
 
 def load_keys(keydir: str, cand: str = "gcm35") -> dict:
-    sys.path.insert(0, os.path.join(HERE, "..", "crypto_cpa_v8"))
-    import analyze8 as a8
+    import keysched as a8
     files = sorted(glob.glob(os.path.join(keydir, "**", "*.key.json"), recursive=True))
     files = [f for f in files if "kkw_" not in os.path.basename(f)]
     if not files:

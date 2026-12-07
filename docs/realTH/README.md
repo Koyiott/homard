@@ -56,7 +56,7 @@ The attacker does three things only:
 The tag check always fails (the attacker does not know the key), so the victim does the
 same work on every call and returns nothing useful. The leak is in the DRAM traffic alone.
 
-Fixed for every campaign since V6 and never relaxed: unmodified library, public inputs,
+Fixed in every campaign and never relaxed: unmodified library, public inputs,
 synthetic keys, no cache maintenance, no kernel change. Out-of-model knobs (flush oracle,
 harness prefetch) were run as labelled diagnostics only.
 
@@ -100,21 +100,21 @@ The pairing is per struct revision: 3.0.22 pairs AAD with raw key bytes 0–14; 
 no pair for AES-128. The board runs the distribution's build of 3.5.6; the links are the
 upstream source of that release.
 
-### 3.3 Our harness (the code we actually ran)
+### 3.3 Code ([`src/pi5/realth/`](../../src/pi5/realth/))
 
 | File | Role |
 |---|---|
-| [`src/pi5/realth/snr_opt_v10/cpaveh10.c`](../../src/pi5/realth/snr_opt_v10/cpaveh10.c) | the victim worker: a ring of GCM contexts, calls `EVP_DecryptInit_ex` → AAD → ciphertext → `SET_TAG` → `DecryptFinal`. sha256 `b7155c17…` = the file hashed on the board (`evidence/camp12/harness.sha256`) |
-| [`src/pi5/realth/cpa_v12/acq11.py`](../../src/pi5/realth/cpa_v12/acq11.py), `vcio10.py` | driver and PMIC sampler (`/dev/vcio` mailbox) |
-| [`src/pi5/realth/cpa_v12/run_job12.sh`](../../src/pi5/realth/cpa_v12/run_job12.sh), `campaign12.txt` | the 67-hour campaign job |
-| [`src/pi5/realth/cpa_v12/rank12.py`](../../src/pi5/realth/cpa_v12/rank12.py) | the frozen analysis (blind estimate, then scoring) |
+| `victim.c` | the victim: OpenSSL GCM decryptions on a ring of contexts (byte-identical to the file hashed on the board) |
+| `pmic.py`, `worker.py`, `acquire.py` | read the rail, drive the victim, record one segment |
+| `run.sh`, `campaign.txt`, `plans/` | the campaign job |
+| `reduce.py`, `cpa.py`, `keysched.py` | one observation per run, then the CPA |
 
 ## 4. Setup
 
 | Item | Value |
 |---|---|
-| Board B (campaign V12) | Raspberry Pi 5, **16 GB** LPDDR4X, BCM2712, kernel 6.18.39, cores 1–3 isolated, fanless |
-| Board A (replication, V11) | second Raspberry Pi 5, **16 GB**, different kernel, no isolated cores |
+| Board B (main campaign) | Raspberry Pi 5, **16 GB** LPDDR4X, BCM2712, kernel 6.18.39, cores 1–3 isolated, fanless |
+| Board A (replication) | second Raspberry Pi 5, **16 GB**, different kernel, no isolated cores |
 | Library | system OpenSSL 3.5.6 (7 Apr 2026), not rebuilt, not patched |
 | Sensor | PMIC ADC `DDR_VDD2_A` through the firmware mailbox, ≈ 354 readings/s, 1 LSB = 0.977 mA |
 | Rail level under load | 217 mA at 67.5 °C mean |
@@ -127,12 +127,12 @@ upstream source of that release.
 The paper's acquisitions sampled this sensor at ≈ 44 Hz. Reading the single channel
 straight from the mailbox gives 354 readings/s with the same rights.
 
-## 5. Campaign V12 (2026-11-28 → 2026-12-01)
+## 5. Main campaign (2026-11-28 → 2026-12-01)
 
 Preregistered: plan, job, harness and analysis were hashed before launch
-([`CPA_V12_PLAN.md`](CPA_V12_PLAN.md), `PLAN_V12.sha256`). The target keys were drawn on
+([`PLAN.md`](PLAN.md), `evidence/provenance/plan_freeze.sha256`). The target keys were drawn on
 the board at launch and stayed sealed until the blind estimate was hashed
-(`COMMIT.txt`). Log of every contact with the board: `RUNLOG.txt`.
+(`evidence/provenance/commitments.txt`). Log of every contact with the board: `evidence/provenance/runlog.txt`.
 
 - 241 segments run, **0 dropped**, no thermal pause, no throttling.
 - Stage 1: two keys (rings S and P) measured in the same rounds, 5,028 observations each (22 h).
@@ -184,15 +184,15 @@ Ranks of the true byte at N = 25,180 (1 = best of 256):
 
 | Campaign | Board | What it established |
 |---|---|---|
-| V6–V8 | B | known-key contrast +0.70 mA; preregistered minimum claim met for OpenSSL 3.0.22 and 3.5.6 GCM |
-| V10 | A | ring ≥ 32,768 + in-run alternation: ≈ 5.6× information per hour |
-| V11 Gate A | A | key-independent CPA: ρ 0.053 → 0.122, Holm p 0.003 |
-| V11 confirmation | B | ρ 0.134 → **0.234** with 3 s windows; efficiency ×1.87 [1.32, 2.83], 4 of 4 sessions |
-| V11 Gates B/C | A | no estimator or learned model (linear, MLP, CNN) beat plain Pearson ρ |
+| Known-key screens | B | known-key contrast +0.70 mA; preregistered minimum claim met for OpenSSL 3.0.22 and 3.5.6 GCM |
+| SNR optimisation | A | ring ≥ 32,768 + in-run alternation: ≈ 5.6× information per hour |
+| Key-independent CPA | A | key-independent CPA: ρ 0.053 → 0.122, Holm p 0.003 |
+| Confirmation | B | ρ 0.134 → **0.234** with 3 s windows; efficiency ×1.87 [1.32, 2.83], 4 of 4 sessions |
+| Estimator search | A | no estimator or learned model (linear, MLP, CNN) beat plain Pearson ρ |
 
-Details: [`background/SNR_V11_DETAIL.md`](background/SNR_V11_DETAIL.md),
-[`background/CPA_V11_RESULTS.md`](background/CPA_V11_RESULTS.md),
-[`background/HOMARD_STATUS_SYNTHESIS.md`](background/HOMARD_STATUS_SYNTHESIS.md).
+Details: [`background/SNR_DETAIL.md`](background/SNR_DETAIL.md),
+[`background/CPA_RESULTS_TWO_BOARDS.md`](background/CPA_RESULTS_TWO_BOARDS.md),
+[`background/STATUS_SYNTHESIS.md`](background/STATUS_SYNTHESIS.md).
 
 ## 6. Is a full CPA key recovery possible?
 
@@ -252,7 +252,7 @@ contrast over a designed pair; CPA = association on random inputs with unseen ke
 | Gadget (chosen bytes ↔ secret bytes, 64 B apart) | Best evidence | Status |
 |---|---|---|
 | **OpenSSL 3.5.6 AES-128-GCM** (AAD/CT ↔ `rk0[8..15]`, `rk1`, `rk2`) | this page | **works**, 2 boards |
-| OpenSSL 3.0.22 AES-128-GCM (AAD ↔ raw key 0–14, CT ↔ `rk1`) | KK +0.59 mA; V8 minimum and stronger claims met | probably works; not yet run with the V12 acquisition |
+| OpenSSL 3.0.22 AES-128-GCM (AAD ↔ raw key 0–14, CT ↔ `rk1`) | KK +0.59 mA; preregistered association met | probably works; not yet run with the current acquisition |
 | OpenSSL CMAC (`last_block` ↔ subkey `k2`), [`cmac.c#L25-L37`](https://github.com/openssl/openssl/blob/286ddeaac037533bbdce65b3c689e3f7ffebf0f6/crypto/cmac/cmac.c#L25-L37) | KK +0.51 mA; +0.30 (d_z 0.82) with the large ring | probably works |
 | GnuTLS 3.8.9 AES-256-GCM (IV ↔ `rk12`/`rk13`) | KK +0.32 mA (d_z 0.65) | probably works; ring-size dependent |
 | OpenSSL CCM 3.5.6 (tag ↔ raw key 0–7), 1.1.1w AES-256 (nonce ↔ `rk13/14`) | KK +0.24 / +0.28 mA | weak |
@@ -290,7 +290,7 @@ a faster or quieter probe has to beat. We have **not** tested any external probe
 
 Suggested starting points:
 
-1. **Same workload, better sensor.** Run `cpaveh10.c` unchanged and measure VDD2 (current
+1. **Same workload, better sensor.** Run `victim.c` unchanged and measure VDD2 (current
    shunt, or a near-field probe over the rail's inductor or decoupling capacitors) in
    place of the mailbox ADC. The known-key segments (`kkw_gcm35`, published keys) give a
    0.54 mA square wave at 2.5 Hz to lock onto before any CPA.
@@ -310,19 +310,17 @@ The raw per-sample traces (954 MB) are not in the repository; ask us.
 
 ```bash
 pip install numpy matplotlib
-cd src/pi5/realth/cpa_v12
-python3 rank12.py estimate ../../../../docs/realTH/evidence/camp12 --out /tmp/EST.json
-python3 rank12.py score    ../../../../docs/realTH/evidence/camp12 --est /tmp/EST.json \
-        --keys ../../../../docs/realTH/evidence/camp12 --out /tmp/RESULTS.json
-python3 ../../../../docs/realTH/make_figure.py            # redraws v12_convergence.png
-python3 ../../../../docs/realTH/exploratory_bit_pattern.py
+cd src/pi5/realth
+python3 cpa.py estimate ../../../docs/realTH/evidence/camp12 --out /tmp/EST.json
+python3 cpa.py score    ../../../docs/realTH/evidence/camp12 --est /tmp/EST.json \
+        --keys ../../../docs/realTH/evidence/camp12 --out /tmp/RESULTS.json
 ```
 
 The second command prints the table of §5.2 (about one minute). `EST.json` matches
 `evidence/final/EST.json` except for the run-directory name it embeds.
 
-To re-acquire on a Pi 5: build with `snr_opt_v10/build10.sh` (adapt the include paths),
-then `run_job12.sh` with `campaign12.txt`. Run one job at a time and stay logged out: an
+To re-acquire on a Pi 5: `gcc -O2 -pthread -o victim victim.c -lcrypto`, then
+`./run.sh camp campaign.txt`. Run one job at a time and stay logged out: an
 idle ssh session that polled the board every 3 s doubled σ_d (plan, Amendment 1).
 
 ## 11. Files
@@ -332,12 +330,12 @@ idle ssh session that polled the board every 3 s doubled σ_d (plan, Amendment 1
 | `evidence/camp12/` | reduced tables of all 241 segments, job, segment log, environment snapshots (process lists removed), key files (synthetic keys), driver metadata |
 | `evidence/final/` | final look, 2026-12-07: `EST.json`, `RESULTS.json`, `scored.txt` |
 | `evidence/interim/` | interim look, 2026-11-30 (stage 1 complete) |
-| `CPA_V12_PLAN.md` | the preregistered plan and Amendment 1 |
-| `background/` | V11 results and SNR account, status synthesis of V3–V11, V11 gate outputs |
-| `../../src/pi5/realth/` | worker, driver, job, frozen analysis, hashes, `RUNLOG.txt`, `COMMIT.txt` |
+| `PLAN.md` | the preregistered plan and Amendment 1 |
+| `evidence/provenance/` | plan hashes, estimate commitments, run log |
+| `background/` | earlier two-board results, SNR account, status synthesis |
+| `../../src/pi5/realth/` | the attack code (§3.3) |
 
-Deviations from the plan, all logged in `RUNLOG.txt`: one segment lost to our own polling
+Deviations from the plan, all logged in `evidence/provenance/runlog.txt`: one segment lost to our own polling
 session (Amendment 1); the interim look ran 15 h late; the final look was run locally
 on the fetched data on 2026-12-07 (the local re-reduction of all 30,984 rows is
-byte-identical to the on-board tables). `CPA_V12_RESULTS.md` is not written; this page
-is the summary.
+byte-identical to the on-board tables).

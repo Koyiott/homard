@@ -17,7 +17,7 @@
 
 ---
 
-## On a Raspberry Pi 5, any desktop user can pull AES key bits off the DRAM power rail
+## Unprivileged AES key leakage on the Pi 5
 
 No root. No kernel module. No cache flush. No uncacheable memory. No timer. No probe on the board.
 Just the power sensor the firmware already exposes to the default user (group `video`), and an
@@ -120,7 +120,7 @@ xts-aes-ce +6.6 · NVMe O_DIRECT +3.9 · SysV semaphores +2.7.
 GnuTLS AES-128, OpenSSL 1.1.1w AES-128, OpenSSL keyed BLAKE2, OpenSSL generic CBC.
 
 Details and sources: [`docs/realTH/`](docs/realTH/README.md) §8 and
-[`docs/realTH/background/HOMARD_STATUS_SYNTHESIS.md`](docs/realTH/background/HOMARD_STATUS_SYNTHESIS.md).
+[`docs/realTH/background/STATUS_SYNTHESIS.md`](docs/realTH/background/STATUS_SYNTHESIS.md).
 
 ### What the paper already showed on the Pi 5 (with a controlled gadget)
 
